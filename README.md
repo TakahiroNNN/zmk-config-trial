@@ -1,8 +1,8 @@
 [torabo-tsuki LP](https://github.com/sekigon-gonnoc/torabo-tsuki-lp)用のZMKファームウェア
 
-* _centralがついているuf2をトラックボールがついている方に、_peripheralを反対側に書き込んでください
-  * 右側トラックボールで組み立てた場合は、右手がcentral、左手がperipheralです
-  * トラックボールを使わず右手トラックパッドだけで使う場合は、右手に`*_right_trackpad_central.uf2`を書き込んでください
+左手に4方向スイッチ、右手にトラックボールを配置する構成用です。GitHub Actionsでは下記の左右2つのUF2を生成します。
+
+* _centralがついているuf2を右手のトラックボール側に、_peripheralを左手の4方向スイッチ側に書き込んでください
 * USBでキーボードとして認識されるのはcentral側です。peripheral側だけをUSB接続しても入力デバイスとしては動きません
 * キーマップはkeymap-editorおよびzmk-studioで編集できます
 
@@ -30,7 +30,7 @@ ZMK Studioでは、動作の選択欄に **Scroll Up / Scroll Down / Scroll Left
 
 Studioで動作を選んでも別のキーをクリックしたときに元へ戻る場合は、動作に必要なパラメーターが未選択の可能性があります。4方向スイッチには上記5項目を使ってください。キー配置図の追加5入力が上・下・左・右・押し込みの順に割り当てられていることを確認し、変更後は **Save** を押します。入力が一方向しか反応しない場合は、Studio上の編集可否とは別に実機の入力確認が必要です。
 
-通常の更新では、ZMK Studioで保存したキーマップを引き継いで使えます。左右の接続情報を初期化する必要がある場合は、後述のリセット手順を使ってください。[ZMK公式ドキュメント](https://v0-3-branch.zmk.dev/docs/features/studio)
+通常の更新では、ZMK Studioで保存したキーマップを引き継いで使えます。[ZMK公式ドキュメント](https://v0-3-branch.zmk.dev/docs/features/studio)
 
 4方向スイッチは左側のFPC端子に接続します。同じ左側の端子へトラックボールやトラックパッドを同時接続する構成には対応しません。GPIOは提供元の定義に合わせ、上=P0.19、下=P0.18、左=P0.19とP0.18の同時入力、右=P0.16、押し込み=P0.20です。方向は[モジュールの説明](https://github.com/sekigon-gonnoc/4-direction-switch-module#ピン配置)にある取り付け向きが基準です。
 
@@ -39,39 +39,3 @@ Studioで動作を選んでも別のキーをクリックしたときに元へ�
 2026-11-08時点の[提供元の最新ソース](https://github.com/sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp/tree/c3dfa3c963456b550845b29cf01f549531a0c05e)から、共通レイアウト定義と4方向スイッチ用スニペットを取り込んでいます。提供元の標準L Layoutではなく、このリポジトリのM Layoutを既定のまま維持しています。
 
 ZMKは提供元に合わせて `v0.3` を使います。[最新リリース](https://github.com/sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp/releases/tag/latest)に記載された2026-08-15の省電力更新は、既存のBMP Boost `v0.2` に含まれています。そのコミット `7dc3f9e4d344db0d1916170ac1a87a937dd717d9` を明示して固定しました。追加ドライバも `2329edb80a589fdf4245b4edace0e9c1d3424b83` に固定しています。
-
-## 書き込み前のリセット
-
-左右が接続できないなど、BLE接続情報の初期化が必要な場合のみ、`settings_reset-bmp_boost-zmk.uf2`を両側へ一度ずつ書き込んでください。保存済みのペアリング情報は消去されます。
-
-1. 左右それぞれに`settings_reset-bmp_boost-zmk.uf2`を書き込む
-2. 数秒待ってから、使いたい構成のuf2を書き込む
-3. BLEで使う場合は、PC/スマートフォン側に残っている古い`torabo-tsuki`のペアリング情報を削除してから再ペアリングする
-
-反応しない場合は、まずトラックパッドなしの通常構成でcentral側をUSB接続してキー入力できるか確認してください。
-
-* 右がトラックボール: `torabo_tsuki_lp_right_central.uf2` と `torabo_tsuki_lp_left_peripheral.uf2`
-* 左がトラックボール: `torabo_tsuki_lp_left_central.uf2` と `torabo_tsuki_lp_right_peripheral.uf2`
-
-## ミニトラックパッドを使う場合
-
-トラックボール側には`*_trackball_central`、ミニトラックパッド側には`*_trackpad_peripheral`のuf2を書き込んでください。`*_trackpad_peripheral`は高分解能スクロール用なので、カーソル移動ではなくスクロール入力として動作します。
-
-* 右がトラックボール、左がミニトラックパッド: `torabo_tsuki_lp_right_trackball_central.uf2` と `torabo_tsuki_lp_left_trackpad_peripheral.uf2`
-* 左がトラックボール、右がミニトラックパッド: `torabo_tsuki_lp_left_trackball_central.uf2` と `torabo_tsuki_lp_right_trackpad_peripheral.uf2`
-
-カーソル移動として試したい場合は、ミニトラックパッド側だけ`*_trackpad_pointer_peripheral.uf2`を書き込んでください。central側は同じ`*_trackball_central.uf2`を使います。
-
-* 右がトラックボール、左がミニトラックパッド: `torabo_tsuki_lp_right_trackball_central.uf2` と `torabo_tsuki_lp_left_trackpad_pointer_peripheral.uf2`
-* 左がトラックボール、右がミニトラックパッド: `torabo_tsuki_lp_left_trackball_central.uf2` と `torabo_tsuki_lp_right_trackpad_pointer_peripheral.uf2`
-
-トラックパッドだけ反応しない場合は、まずスクロールできる画面で`*_trackpad_peripheral.uf2`を試してください。トラックパッド側のキー入力も反応しない場合は、peripheralがcentralへ接続できていないため、両側へ`settings_reset-bmp_boost-zmk.uf2`を書き込んでから再度ペアリングしてください。
-
-## 右手トラックパッド単体で使う場合
-
-左手側を使わず、右手側のミニトラックパッドだけをUSB/BLEデバイスとして使う場合は、`peripheral`ではなく`central`のuf2を書き込んでください。
-
-* スクロール用: `torabo_tsuki_lp_right_trackpad_central.uf2`
-* カーソル移動用: `torabo_tsuki_lp_right_trackpad_pointer_central.uf2`
-
-左手側をキー入力用に追加する場合だけ、左手に`torabo_tsuki_lp_left_peripheral.uf2`を書き込んでください。
